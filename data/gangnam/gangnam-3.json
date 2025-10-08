@@ -1,0 +1,76 @@
+{
+    "station_id": 0,
+    "name": "Gangnam",
+    "nodes": [
+      {
+        "node_name": "Gangnam-3-101",
+        "station_name": "Gangnam",
+        "plane_name": "Gangnam-3",
+        "x": 387.6268615722656,
+        "y": 684.8421020507812,
+        "type": "intersection",
+        "neighbors": [
+          "Gangnam-3-102",
+          "Gangnam-3-105"
+        ]
+      },
+      {
+        "node_name": "Gangnam-3-102",
+        "station_name": "Gangnam",
+        "plane_name": "Gangnam-3",
+        "x": 358.52886962890625,
+        "y": 624.5676879882812,
+        "type": "intersection",
+        "neighbors": [
+          "Gangnam-3-103",
+          "Gangnam-3-101"
+        ]
+      },
+      {
+        "node_name": "Gangnam-3-103",
+        "station_name": "Gangnam",
+        "plane_name": "Gangnam-3",
+        "x": 329.4308776855469,
+        "y": 557.0187377929688,
+        "type": "intersection",
+        "neighbors": [
+          "Gangnam-3-104",
+          "Gangnam-3-102"
+        ]
+      },
+      {
+        "node_name": "Gangnam-3-104",
+        "station_name": "Gangnam",
+        "plane_name": "Gangnam-3",
+        "x": 314.8818664550781,
+        "y": 562.21484375,
+        "type": "intersection",
+        "neighbors": [
+          "Gangnam-3-103"
+        ]
+      },
+      {
+        "node_name": "Gangnam-3-105",
+        "station_name": "Gangnam",
+        "plane_name": "Gangnam-3",
+        "x": 442.7052001953125,
+        "y": 809.5477905273438,
+        "type": "intersection",
+        "neighbors": [
+          "Gangnam-3-101",
+          "Gangnam-3-106"
+        ]
+      },
+      {
+        "node_name": "Gangnam-3-106",
+        "station_name": "Gangnam",
+        "plane_name": "Gangnam-3",
+        "x": 429.1954345703125,
+        "y": 812.6654052734375,
+        "type": "intersection",
+        "neighbors": [
+          "Gangnam-3-105"
+        ]
+      }
+    ]
+  }

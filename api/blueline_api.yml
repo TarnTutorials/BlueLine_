@@ -1,0 +1,244 @@
+openapi: 3.0.0
+info:
+  title: BlueLine API - OpenAPI 3.0
+  description: |-
+    This API based on the OpenAPI 3.0 specification.
+
+    When I grow up, I might have more endpoints, I promise.
+  version: 1.0.11
+servers:
+  - url: https://blueline.whatisgrok.com/api/v1
+
+tags:
+  - name: station
+    description: Subway station
+  - name: user
+    description: Operations about user
+  - name: CORS
+    description: CORS resolution
+
+paths:
+  /ping:
+    options:
+      summary: Ping
+      tags:
+        - CORS
+      responses:
+        200:
+          $ref: "#/components/responses/CORSResponse"
+    get:
+      responses:
+        200:
+          description: Successful operation
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: pong
+        400:
+          $ref: "#/components/responses/BadRequest"
+
+  /station/{station_id}:
+    parameters:
+      - $ref: "#/components/parameters/StationParam"
+    options:
+      summary: CORS support
+      tags:
+        - CORS
+      responses:
+        200:
+          $ref: "#/components/responses/CORSResponse"
+    get:
+      tags:
+        - station
+      summary: Get data about a station
+      description: Multiple status values can be provided with comma separated strings
+      operationId: findStationById
+      responses:
+        200:
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Station"
+        400:
+          $ref: "#/components/responses/BadRequest"
+
+  /station:
+    options:
+      summary: CORS support
+      tags:
+        - CORS
+      responses:
+        200:
+          $ref: "#/components/responses/CORSResponse"
+    post:
+      tags:
+        - station
+      summary: Updates a station in bulk
+      description: ""
+      operationId: updateStation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Station"
+      responses:
+        200:
+          $ref: "#/components/responses/Message"
+        400:
+          $ref: "#/components/responses/BadRequest"
+
+components:
+  parameters:
+    StationParam:
+      name: station_id
+      in: path
+      required: true
+      description: Station id to be considered
+      schema:
+        type: string
+        example: 981a5eee-f824-4161-97ab-c3def030f942
+
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+    Message:
+      description: Response that includes only an object with a message property.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code:
+                type: number
+                example: 200
+              message:
+                type: string
+                example: OK. Operation successful.
+
+    ServerError:
+      description: Server Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+    CORSResponse:
+      description: Default response for CORS method
+      headers:
+        Access-Control-Allow-Origin:
+          schema:
+            type: "string"
+        Access-Control-Allow-Methods:
+          schema:
+            type: "string"
+        Access-Control-Allow-Headers:
+          schema:
+            type: "string"
+      content: {}
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: number
+          example: 200
+        message:
+          type: string
+          example: OK. Operation successful.
+
+    Station:
+      type: object
+      properties:
+        station_id:
+          type: number
+        name:
+          type: string
+          example: Gangnam
+        planes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Plane"
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Node"
+
+    Plane:
+      type: object
+      properties:
+        plane_id:
+          type: number
+        station_id:
+          type: number
+        station_name:
+          type: string
+          example: Gangnam
+        name:
+          type: string
+          example: "2"
+        level:
+          type: string
+          example: "B2"
+        coords:
+          type: string
+
+    Node:
+      type: object
+      properties:
+        node_id:
+          type: number
+        plane_id:
+          type: number
+        station_id:
+          type: number
+        station_name:
+          type: string
+          example: Gangnam
+        plane_name:
+          type: string
+          example: "2"
+        node_name:
+          type: string
+          example: "2"
+        x:
+          type: string
+        y:
+          type: string
+        type:
+          $ref: "#/components/schemas/NodeTypeEnum"
+        neighbors:
+          type: array
+          items:
+            # $ref: "#/components/schemas/Node"
+            type: string
+            example: Gangnam-1-112
+
+    NodeTypeEnum:
+      type: string
+      enum:
+        - stairs
+        - elevator
+        - stair lift
+        - intersection
+        - escalator
+        - exit

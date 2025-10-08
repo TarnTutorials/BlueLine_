@@ -1,0 +1,1 @@
+docker exec -it mariadb mariadb -ublueline -p blueline_db

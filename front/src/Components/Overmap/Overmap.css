@@ -1,0 +1,62 @@
+#svg-cont{
+    pointer-events: none;
+    position: relative;
+    z-index: 5;
+}
+
+#svg-cont:first-child{
+    pointer-events: all;
+    cursor: auto;
+}
+
+.map-zoom{
+    position: absolute;
+    width: 5vmin;
+    height: 5vmin;
+    top: 70%;
+    left: 5vmin;
+    z-index: 5;
+    background-image: url(../../assets/icons/plus.svg);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    border: none;
+    backdrop-filter: blur(15px);
+    background-color: var(--colorBusinessGlass);
+    transition: all 0.2s linear;
+}
+
+.map-zoom:nth-of-type(2){
+    background-image: url(../../assets/icons/minus.svg);
+    top: calc(70% + 5vmin + 4px);
+}
+
+.map-zoom:hover{
+    background-color: white;
+    filter: drop-shadow(0 0 2px black);
+}
+
+.map-refocus{
+    background-image: url(../../assets/icons/focus.svg);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    position: absolute;
+    z-index: 5;
+    width: 6.5vmin;
+    height: 6.5vmin;
+    top: 70%;
+    right: 10vmin;
+    border-radius: 50%;
+    transition: all 0.3s linear;
+    background-color: var(--colorBusinessGlass);
+    border: 1px solid var(--colorBone);
+    backdrop-filter: blur(15px);
+}
+
+.map-refocus:hover{
+    background-color: white;
+    width: 7vmin;
+    height: 7vmin;
+}
+

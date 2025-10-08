@@ -1,0 +1,11 @@
+#map-cont{
+    position: relative;
+    grid-column: 1 / span 100;
+    grid-row: 16 / span 67;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1
+}

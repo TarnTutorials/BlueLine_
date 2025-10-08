@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVG Editor with Toolbar</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .toolbar {
+            display: flex;
+            padding: 10px;
+            background-color: #f1f1f1;
+            border-bottom: 1px solid #ccc;
+        }
+        .toolbar button {
+            margin-right: 10px;
+        }
+        .main-container {
+            display: flex;
+            flex-grow: 1;
+        }
+        .tabs {
+            display: flex;
+            padding: 10px;
+            background-color: #f1f1f1;
+            border-bottom: 1px solid #ccc;
+        }
+        .editor-container {
+            flex-grow: 1;
+            overflow: auto;
+            margin: 10px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        #editor {
+            flex-grow: 1;
+            border: 1px solid #ccc;
+        }
+        .properties {
+            padding: 10px;
+            border-left: 1px solid #ccc;
+            width: 250px;  /* Adjusted width */
+            flex-shrink: 0;
+        }
+        .plane-tab {
+            display: none;
+        }
+        .active-tab {
+            display: block;
+        }
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+        .tabs button {
+            margin-right: 5px;
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+            background-color: #f9f9f9;
+            cursor: pointer;
+        }
+        .tabs button.active {
+            background-color: #ddd;
+        }
+        .deleteNodeButton {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toolbar for node creation, connection, and editing -->
+    <div class="toolbar">
+        <button onclick="setMode('create')">Create Node</button>
+        <button onclick="setMode('connect')">Create Connection</button>
+        <button onclick="setMode('edit')">Edit Node</button>
+    </div>
+
+    <!-- Main content area with tabs, editor, and properties -->
+    <div class="main-container">
+        <div>
+            <div class="tabs" id="plane-tabs"></div>
+            <div class="editor-container">
+                <input type="file" id="jsonInput" accept=".json" />
+                <div id="plane-views"></div>
+                <button onclick="exportJSON()">Export JSON</button>
+            </div>
+        </div>
+
+        <!-- Node Properties Panel -->
+        <div class="properties">
+            <h3>Selected Node Properties</h3>
+            <label for="nodeType">Node Type:</label>
+            <select id="nodeType" onchange="updateNodeType()">
+                <option value="1">Intersection</option>
+                <option value="2">Stairs</option>
+                <option value="3">Escalator</option>
+                <option value="4">Elevator</option>
+                <option value="5">Stair Elevator</option>
+                <option value="6">Exit</option>
+            </select>
+            <br><br>
+            <button id="deleteNodeButton" onclick="deleteNode()">Delete Node</button>
+        </div>
+    </div>
+
+    <script>
+        let nodes = {};  // Store nodes for each plane
+        let connections = [];  // Store cross-plane connections
+        let nodeCounter = 0;
+        let selectedNode = null;
+        let activePlane = null;
+        let activePlaneId = null;
+        let mode = 'create';  // Default mode is create node
+        const nodeTypeInput = document.getElementById('nodeType');
+        let connectionStartNode = null;  // For connections
+
+        // Define the icon paths for different node types
+        const iconPaths = {
+            1: 'intersection.png',
+            2: 'stairs.png',
+            3: 'escalator.png',
+            4: 'elevator.png',
+            5: 'stair_elevator.png',
+            6: 'exit.png'
+        };
+
+        // Handle JSON file input
+        document.getElementById('jsonInput').addEventListener('change', handleJSONUpload);
+
+        function handleJSONUpload(event) {
+            const file = event.target.files[0];
+            if (file && file.type === 'application/json') {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const jsonContent = JSON.parse(e.target.result);
+                    loadJSON(jsonContent);  // Load the planes first
+                    if (jsonContent.nodes) {
+                        importNodes(jsonContent.nodes);  // Import node data if available
+                    }
+                };
+                reader.readAsText(file);
+            } else {
+                alert("Please upload a valid JSON file.");
+            }
+        }
+
+        function importNodes(nodesData) {
+            nodesData.forEach(nodeData => {
+                const { x, y, type, plane_name } = nodeData;
+                const planeIndex = findPlaneByName(plane_name);
+                if (planeIndex !== -1) {
+                    // Set the active plane for node creation
+                    switchPlane(planeIndex);
+                    createNode(x, y, getTypeValue(type));
+                }
+            });
+        }
+
+        function findPlaneByName(planeName) {
+            const planeTabs = document.querySelectorAll('.tabs button');
+            for (let i = 0; i < planeTabs.length; i++) {
+                if (planeTabs[i].innerText.includes(planeName)) {
+                    return i;
+                }
+            }
+            return -1;  // Return -1 if no plane is found
+        }
+        
+        function getTypeValue(typeLabel) {
+            switch (typeLabel) {
+                case "intersection": return 1;
+                case "stairs": return 2;
+                case "escalator": return 3;
+                case "elevator": return 4;
+                case "stair elevator": return 5;
+                case "exit": return 6;
+                default: return 1;
+            }
+        }
+
+        function loadJSON(json) {
+            if (json.planes) {
+                // Original behavior for loading plane data
+                const planes = json.planes;
+
+                // Create tabs for each plane
+                const tabsContainer = document.getElementById('plane-tabs');
+                const planeViewsContainer = document.getElementById('plane-views');
+
+                planes.forEach((plane, index) => {
+                    // Create tab buttons
+                    const tabButton = document.createElement('button');
+                    tabButton.innerText = `${plane.name} (Level ${plane.level})`;
+                    tabButton.onclick = () => switchPlane(index);
+                    tabsContainer.appendChild(tabButton);
+
+                    // Create plane view container
+                    const planeView = document.createElement('div');
+                    planeView.id = `plane-${index}`;
+                    planeView.classList.add('plane-tab');
+                    planeView.innerHTML = `<svg id="editor-${index}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet"></svg>`;
+                    planeViewsContainer.appendChild(planeView);
+
+                    // Attach the click event listener to handle node creation, connections, and editing
+                    const svg = document.getElementById(`editor-${index}`);
+                    svg.addEventListener('click', onSvgClick);
+
+                    // Store initial nodes and connections for this plane
+                    nodes[index] = [];
+
+                    // Load plane SVG coordinates (if available)
+                    if (plane.coords) {
+                        const coords = plane.coords
+                            .replace(/\s+/g, ' ')     // Normalize whitespace
+                            .trim();                  // Remove leading/trailing spaces
+
+                        // Create the polygon
+                        const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                        polygon.setAttribute('points', coords);
+                        polygon.setAttribute('fill', 'none');
+                        polygon.setAttribute('stroke', 'black');
+                        polygon.setAttribute('stroke-width', '2');  // Set a visible stroke width
+
+                        svg.appendChild(polygon);
+                    }
+                });
+
+                // Set default active plane
+                switchPlane(0);
+            } else {
+                console.log("No planes found in JSON, skipping plane rendering.");
+            }
+        }
+
+
+        function switchPlane(index) {
+            const planes = document.querySelectorAll('.plane-tab');
+            planes.forEach(plane => plane.classList.remove('active-tab'));
+            document.getElementById(`plane-${index}`).classList.add('active-tab');
+
+            const tabButtons = document.querySelectorAll('.tabs button');
+            tabButtons.forEach(button => button.classList.remove('active'));
+            tabButtons[index].classList.add('active');
+
+            activePlane = document.getElementById(`editor-${index}`);
+            activePlaneId = index;
+        }
+
+        function setMode(newMode) {
+            mode = newMode;
+            console.log(`Mode switched to: ${mode}`);
+        }
+
+        function createNode(x, y, type = 1) {
+            const nodeId = nodeCounter++;
+            const node = { nodeId, x, y, type, connections: [], plane: activePlaneId }; // Ensure nodeId is set here
+            nodes[activePlaneId].push(node);
+
+            // Create icon on the current plane
+            const iconPath = iconPaths[type];
+            const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+            image.setAttribute('x', x - 5);
+            image.setAttribute('y', y - 5);
+            image.setAttribute('width', 10);
+            image.setAttribute('height', 10);
+            image.setAttribute('href', iconPath);
+            image.dataset.nodeId = nodeId;
+
+            activePlane.appendChild(image);
+        }
+
+        // Handle the click event on the SVG
+        function onSvgClick(event) {
+            const { x, y } = getMousePosition(event);
+
+            if (mode === 'create') {
+                createNode(x, y, 1);  // Default to intersection node type
+            } else if (mode === 'connect') {
+                if (connectionStartNode === null) {
+                    // Select the first node for connection
+                    connectionStartNode = findNearbyNode(x, y);
+                    if (!connectionStartNode) {
+                        console.log("No node found to start connection.");
+                    }
+                } else {
+                    // Complete the connection with the second node
+                    const connectionEndNode = findNearbyNode(x, y);
+                    if (connectionEndNode) {
+                        createConnection(connectionStartNode, connectionEndNode);
+                    } else {
+                        console.log("No node found to end connection.");
+                    }
+                    connectionStartNode = null;
+                }
+            } else if (mode === 'edit') {
+                // Select the node to edit
+                const nodeId = findNearbyNode(x, y);
+                if (nodeId) {
+                    selectNode(nodeId.nodeId);  // Pass the node's ID to the selectNode function
+                } else {
+                    console.log("No node found at the selected location.");
+                }
+            }
+        }
+
+        function getMousePosition(event) {
+            const point = activePlane.createSVGPoint();
+            point.x = event.clientX;
+            point.y = event.clientY;
+            const screenToSvg = point.matrixTransform(activePlane.getScreenCTM().inverse());
+            return { x: screenToSvg.x, y: screenToSvg.y };
+        }
+
+        function createConnection(startNode, endNode) {
+            if (!startNode || !endNode) {
+                console.log("Invalid start or end node for the connection.");
+                return; // Prevent further execution if either node is invalid
+            }
+
+            // Create a line between the two nodes in the SVG
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', startNode.x);
+            line.setAttribute('y1', startNode.y);
+            line.setAttribute('x2', endNode.x);
+            line.setAttribute('y2', endNode.y);
+            line.setAttribute('stroke', 'blue');
+            line.setAttribute('stroke-width', '2');
+            activePlane.appendChild(line);
+
+            // Ensure that both nodes add each other as neighbors
+            if (!startNode.connections.includes(endNode.nodeId)) {
+                startNode.connections.push(endNode.nodeId);
+            }
+            if (!endNode.connections.includes(startNode.nodeId)) {
+                endNode.connections.push(startNode.nodeId);
+            }
+
+            // Make sure both nodes update their neighbors list
+            if (!startNode.neighbors) {
+                startNode.neighbors = [];
+            }
+            if (!endNode.neighbors) {
+                endNode.neighbors = [];
+            }
+
+            // Add each other to neighbors list if not already there
+            const startNodeName = startNode.node_name || generateNodeName(startNode);
+            const endNodeName = endNode.node_name || generateNodeName(endNode);
+
+            if (!startNode.neighbors.includes(endNodeName)) {
+                startNode.neighbors.push(endNodeName);
+            }
+
+            if (!endNode.neighbors.includes(startNodeName)) {
+                endNode.neighbors.push(startNodeName);
+            }
+
+            console.log(`Connected nodes ${startNodeName} and ${endNodeName}`);
+        }
+
+        function generateNodeName(node) {
+            const planeName = `Gangnam-${node.plane}`;
+            const nodeName = `${planeName}-${node.nodeId + 1}`;
+            node.node_name = nodeName;
+            return nodeName;
+        }
+
+        function selectNode(nodeId) {
+            const node = nodes[activePlaneId].find(n => n.nodeId === nodeId);
+            if (node) {
+                selectedNode = nodeId;
+                nodeTypeInput.value = node.type;
+                document.getElementById('deleteNodeButton').style.display = 'inline';  // Show the delete button
+            } else {
+                console.log("No node found at the selected location.");
+                document.getElementById('deleteNodeButton').style.display = 'none';  // Hide the delete button
+            }
+        }
+
+        // Function to delete the selected node
+        function deleteNode() {
+            if (selectedNode !== null) {
+                // Remove node from the nodes array
+                nodes[activePlaneId] = nodes[activePlaneId].filter(n => n.nodeId !== selectedNode);
+
+                // Remove the node icon from the SVG
+                const nodeIcon = activePlane.querySelector(`image[data-node-id="${selectedNode}"]`);
+                if (nodeIcon) {
+                    activePlane.removeChild(nodeIcon);
+                }
+
+                // Remove any connections related to this node
+                connections = connections.filter(conn => conn.startNode !== selectedNode && conn.endNode !== selectedNode);
+
+                // Clear selection and hide the delete button
+                selectedNode = null;
+                document.getElementById('deleteNodeButton').style.display = 'none';
+            }
+        }
+
+        function findNearbyNode(x, y, threshold = 10) {
+            // Ensure the nodes array exists for the current plane
+            if (!nodes[activePlaneId] || nodes[activePlaneId].length === 0) {
+                console.log("No nodes available on the current plane.");
+                return null; // Return null if no nodes are found on the plane
+            }
+
+            return nodes[activePlaneId].find(node => {
+                const distance = Math.sqrt((node.x - x) ** 2 + (node.y - y) ** 2);
+                return distance < threshold;
+            });
+        }
+
+        function updateNodeType() {
+            if (selectedNode !== null) {
+                const node = nodes[activePlaneId].find(n => n.nodeId === selectedNode);
+                node.type = parseInt(nodeTypeInput.value);
+                const iconPath = iconPaths[node.type];
+                const nodeIcon = activePlane.querySelector(`image[data-node-id="${selectedNode}"]`);
+                if (nodeIcon) {
+                    nodeIcon.setAttribute('href', iconPath);
+                }
+            }
+        }
+
+        function findNodeById(nodeId) {
+            let foundNode = null;
+            Object.keys(nodes).forEach(planeId => {
+                const node = nodes[planeId].find(n => n.nodeId === nodeId);
+                if (node) {
+                    foundNode = node;
+                }
+            });
+            return foundNode;
+        }
+
+        function exportJSON() {
+            const stationName = "Gangnam";  // Example station name, you can make this dynamic if needed
+            const stationId = 0;  // Example station ID, adjust as needed
+
+            const allNodes = [];
+            const formattedConnections = [];
+
+            // Iterate through all planes to collect nodes and their connections
+            Object.keys(nodes).forEach(planeId => {
+                nodes[planeId].forEach((node, index) => {
+                    const nodeName = node.node_name || generateNodeName(node);  // Ensure node name is set
+                    const planeName = `${stationName}-${planeId}`;
+
+                    // Prepare neighbors based on connections using correct node names
+                    const neighborNames = node.connections.map(connId => {
+                        const connectedNode = findNodeById(connId);
+                        return connectedNode ? connectedNode.node_name : null;
+                    }).filter(Boolean);  // Filter out null values
+
+                    // Add node to the list with correct neighbors
+                    allNodes.push({
+                        node_name: nodeName,
+                        station_name: stationName,
+                        plane_name: planeName,
+                        x: node.x,
+                        y: node.y,
+                        type: getTypeLabel(node.type),
+                        neighbors: neighborNames
+                    });
+
+                    // Track connections between nodes across planes
+                    node.connections.forEach(connId => {
+                        const connectedNode = findNodeById(connId);
+                        if (connectedNode && connectedNode.plane !== node.plane) {
+                            formattedConnections.push({
+                                from: nodeName,
+                                to: connectedNode.node_name  // Correctly use existing node names
+                            });
+                        }
+                    });
+                });
+            });
+
+            // Build final JSON object
+            const jsonData = {
+                station_id: stationId,
+                name: stationName,
+                nodes: allNodes,
+                connections: formattedConnections
+            };
+
+            // Convert to JSON string and trigger download
+            const jsonString = JSON.stringify(jsonData, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${stationName}_nodes_and_connections.json`;
+            link.click();
+        }
+
+        function getTypeLabel(type) {
+            switch (type) {
+                case 1: return "intersection";
+                case 2: return "stairs";
+                case 3: return "escalator";
+                case 4: return "elevator";
+                case 5: return "stair elevator";
+                case 6: return "exit";
+                default: return "unknown";
+            }
+        }
+
+    </script>
+</body>
+</html>

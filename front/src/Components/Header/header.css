@@ -1,0 +1,45 @@
+#cont-header{
+    width: 100%;
+    grid-column: 1 / 101;
+    grid-row: 2 / 15;
+    z-index: 2
+}
+
+.nav-button{
+    width: 50%;
+    height: 50%;
+    color: var(--colorDullGrey);
+    background-color: white;
+    border: none;
+    filter: drop-shadow(0 0 1px black);
+    margin: 0;
+    padding-top: 0.3rem;
+    font-size: 1rem;
+    font-weight: 700;
+    overflow-y: hidden;
+}
+
+.nav-button>p{
+    font-size: 0.7rem;
+    margin: 0;
+    padding: 0;
+    font-weight: 400;
+}
+
+.nav-highlight{
+    border: var(--colorBlueMain);
+    background-color: var(--colorBlueMain);
+    color: white;
+}
+
+
+@media (orientation: landscape) {
+    .nav-button{
+        filter: drop-shadow(0 1px 2px black);
+        width: 25%;
+
+    }
+    .nav-button>p{
+        display: none;
+    }
+}

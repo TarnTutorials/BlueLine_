@@ -1,0 +1,19 @@
+name: blueline-nginx
+
+services:
+  nginx:
+    build:
+      context: ./docker
+      dockerfile: nginx.dockerfile
+      args:
+        - UID=${UID:-1000}
+        - GID=${GID:-1000}
+        - USER=${USER:-tooti}
+    restart: unless-stopped
+    container_name: nginx
+    volumes:
+      - ./html:/var/www/html
+      # - ./admin:/var/www/admin
+      - ./logs:/var/log/nginx
+      - /etc/letsencrypt:/etc/letsencrypt
+    network_mode: "host"

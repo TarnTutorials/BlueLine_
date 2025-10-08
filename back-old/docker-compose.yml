@@ -1,0 +1,45 @@
+networks:
+  bluelinenet:
+
+services:
+  node-back:
+    build:
+      context: .
+      dockerfile: docker/node.dockerfile
+      args:
+        - UID=${UID:-1002}
+        - GID=${GID:-1002}
+        - USER=${USER:-blueline}
+    container_name: node-back
+    restart: unless-stopped
+    depends_on:
+      - mariadb
+    tty: true
+    hostname: localhost
+    ports:
+      - 3001:3333
+    env_file: .env
+    volumes:
+      - ./build:/blueline-back/build
+    networks:
+      - bluelinenet
+
+  mariadb:
+    image: mariadb:11.3
+    container_name: mariadb
+    restart: unless-stopped
+    tty: true
+    ports:
+      - 3306:3306
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      SERVICE_TAGS: dev
+      SERVICE_NAME: mariadb
+    volumes:
+      - ./docker/mariadb:/var/lib/mariadb
+      - ./docker/mysql:/var/lib/mysql
+    networks:
+      - bluelinenet

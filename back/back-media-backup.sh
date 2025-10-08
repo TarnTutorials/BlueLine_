@@ -1,0 +1,1 @@
+cd build && tar -cvzf ~/public-media.tar.gz public && cd ..

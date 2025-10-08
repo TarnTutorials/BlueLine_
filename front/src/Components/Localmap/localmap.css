@@ -1,0 +1,40 @@
+.map-change-floor{
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    position: absolute;
+    z-index: 15;
+    width: 6.5vmin;
+    height: 6.5vmin;
+    top: calc(70% - 45.5vmin);
+    right: 10vmin;
+    transition: all 0.3s linear;
+    background-color: var(--colorBusinessGlass);
+    border: 1px solid var(--colorBone);
+    backdrop-filter: blur(15px);
+}
+
+.map-change-floor:nth-child(2){
+    top: calc(70% - 39vmin);
+}
+
+.map-change-floor:nth-child(3){
+    top: calc(70% - 32.5vmin);
+}
+
+.map-change-floor:nth-child(4){
+    top: calc(70% - 26vmin);
+}
+
+.map-change-floor:nth-child(5){
+    top: calc(70% - 19.5vmin);
+}
+
+.map-change-floor:nth-child(6){
+    top: calc(70% - 13vmin);
+}
+
+.map-change-floor:nth-child(7){
+    top: calc(70% - 6.5vmin);
+}
+

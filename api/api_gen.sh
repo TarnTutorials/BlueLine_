@@ -1,0 +1,1 @@
+npx openapi-typescript blueline_api.yml -o blueline_api.d.ts

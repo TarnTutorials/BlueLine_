@@ -1,0 +1,11 @@
+{
+  // Reference: https://moonrepo.dev/docs/guides/javascript/typescript-project-refs
+  // Reference: https://www.typescriptlang.org/docs/handbook/project-references.html#overall-structure
+  "extends": "./tsconfig.options.json",
+  "files": [],
+  "references": [
+    {
+      "path": "back"
+    }
+  ]
+}

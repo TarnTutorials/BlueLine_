@@ -1,0 +1,45 @@
+#loading-bg{
+    background-image: url(../../assets/anim/bgDay.webp);
+    background-position: center;
+    background-size: cover;
+    position: relative;
+    height: 100%;
+    width: 100%;
+    grid-row: 1 / 101;
+    grid-column: 1 / 101;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: opacity 0.7s ease-in-out;
+}
+
+.fadeFX{
+    opacity: 0;
+}
+
+.loading-elem{
+    width: 120vmin;
+    height: 90vmin;
+    position: absolute;
+    z-index: 1;
+}
+
+#loading-rail{
+    height: 90vmin;
+    width: 100%;
+    position: absolute;
+}
+
+#loading-train{
+    animation: trainSpeed 5s linear infinite;
+}
+
+@keyframes trainSpeed{
+    0%{
+        transform: translateX(-80vw)
+    }
+
+    100%{
+        transform: translateX(150vw)
+    }
+}

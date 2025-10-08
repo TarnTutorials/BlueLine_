@@ -1,0 +1,14 @@
+name: blueline-certbot
+
+services:
+  letsencrypt:
+    container_name: certbot
+    image: certbot/certbot:latest
+    command: >-
+             certonly --reinstall --webroot --webroot-path=/var/www/html
+             --email alexoh@wcoding.com --agree-tos --no-eff-email
+             -d blueline.whatisgrok.com
+    volumes:
+      - "./html:/var/www/html"
+      - "./logs:/var/log/letsencrypt/"
+      - "/etc/letsencrypt:/etc/letsencrypt"

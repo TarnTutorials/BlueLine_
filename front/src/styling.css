@@ -1,0 +1,21 @@
+/* styles */
+
+:root{
+    --colorBone: #f7f7f7;
+    --colorWhite: #ffffff;
+    --colorDullGrey: #494949;
+    --colorBusinessGlass:rgba(185, 181, 181, 0.274);
+    --colorClearGlass:rgba(215, 215, 215, 0.174);
+    --colorMoonGlass:rgba(136, 188, 255, 0.171);
+    --colorGeist: rgba(10,10,10,1);
+    --colorBlueMain: #4169E1;
+    --colorBlueSub: #6F93FF;
+    --colorOrangeMain: #FB7930;
+
+    --fontMajor: "Bebas Neue", sans-serif;
+    --fontMinor: "Roboto", sans-serif;
+    --fontMajorKR: "Noto Sans KR", sans-serif;
+    --fontMinorKR: "IBM Plex Sans KR", system-ui;
+
+
+}
